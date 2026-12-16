@@ -2,19 +2,27 @@
 
 ### Cause
 
-If you see this error you where blocked from using the TGTG API.
-It is usually caused by a too high request rate.
+HTTP 403 means the API or its bot protection rejected the request.
+An outdated Android user agent or a stale DataDome cookie can cause this even
+when the account credentials are valid. A high request rate can also cause it.
 Since tools like this scanner violate the terms and conditions of TGTG
 they try to detect the corresponding request patterns and block them.
-These bans are usually temporary.
+An HTTP 403 alone does not establish that the account or IP is banned.
 
 ### Possible Solutions
 
-1. Make sure you are using the latest version of the tgtg-scanner.
-2. Increase the sleepTime (`config.ini`) or `SLEEP_TIME` (environment variable) between API requests.
-3. Make sure you don't run multiple instances of the tgtg-scanner at the same time.
-4. Try using a different IP. Most ISP provide a new IP when you reconnect your internet connection.
-5. Wait some time. In most cases the error disappears after 24h.
+1.  Make sure you are using the latest version of the tgtg-scanner.
+    The scanner uses the discovered app version with a current Android device profile,
+    keeps DataDome cookies in the session cookie jar, and uses replacement cookies
+    on the upstream client's single retry. Older clients could keep sending a stale
+    explicit Cookie header instead.
+    See the [upstream user-agent discussion](https://github.com/ahivert/tgtg-python/issues/396).
+    If you configured `UserAgent` / `TGTG_USER_AGENT`, check that override as well;
+    an explicit override takes precedence over the scanner's default.
+2.  Increase the sleepTime (`config.ini`) or `SLEEP_TIME` (environment variable) between API requests.
+3.  Make sure you don't run multiple instances of the tgtg-scanner at the same time.
+4.  Try using a different IP. Most ISP provide a new IP when you reconnect your internet connection.
+5.  Wait some time. In most cases the error disappears after 24h.
 
 ## 2. How do I set up the tgtg-scanner in the Synology DSM Docker app?
 
@@ -35,7 +43,7 @@ You may need to adjust the path according to your setup.
 You can create a new bot using @BotFather.
 Simply start a conversation with @BotFather and send `/newbot`.
 You will receive an API token for the bot. Enter this token in your config.
-On the next start, the scanner will help you obtain the chat_id.
+On the next start, the scanner will help you obtain the chat\_id.
 
 For more information about the @BotFather please refer to the official documentation:
 <https://core.telegram.org/bots#6-botfather>
@@ -52,21 +60,21 @@ Now you can click and buy it in the official Too Good To Go app.
 
 The bot implements the following commands:
 
-- `/reserve`: Lists all your favorite Magic Bags and currently available amount.
-  Click on an item to reserve it as soon as it becomes available.
-  To reserve several Magic Bags from the same store at once click several times on the same item.
-  For each time you click on the item, an additional Magic Bag will be added.
-- `/reserveall`: Creates reservations for all your favorite Magic Bags at once.
-  The same as clicking manually on each item in the `/reserve` menu.
-  If such a reservation already exists, an additional Magic Bag will be added to it.
-- `/reservations`: Lists all active reservations in your queue. Click on a reservation to cancel it with all Magic Bags included.
-- `/orders`: Lists all currently active orders that are active for up to 5 minutes.
-  Click on an order to cancel it and release the item to buy it in the official Too Good To Go app.
-- `/cancelallreservations`: Cancels all reservations created in the `/reserve` or `/reserveall` menus.
-  The same as clicking manually on each reservation in the `/reservations` menu.
-- `/cancelallorders`: Cancels all active orders visible in the `/orders` menu.
-  The same as clicking on each order in the `/orders` menu.
-- `/cancelall`: Cancels all reservations and active orders. The same as doing `/cancelallreservations` and `/cancelallorders` at once.
+*   `/reserve`: Lists all your favorite Magic Bags and currently available amount.
+    Click on an item to reserve it as soon as it becomes available.
+    To reserve several Magic Bags from the same store at once click several times on the same item.
+    For each time you click on the item, an additional Magic Bag will be added.
+*   `/reserveall`: Creates reservations for all your favorite Magic Bags at once.
+    The same as clicking manually on each item in the `/reserve` menu.
+    If such a reservation already exists, an additional Magic Bag will be added to it.
+*   `/reservations`: Lists all active reservations in your queue. Click on a reservation to cancel it with all Magic Bags included.
+*   `/orders`: Lists all currently active orders that are active for up to 5 minutes.
+    Click on an order to cancel it and release the item to buy it in the official Too Good To Go app.
+*   `/cancelallreservations`: Cancels all reservations created in the `/reserve` or `/reserveall` menus.
+    The same as clicking manually on each reservation in the `/reservations` menu.
+*   `/cancelallorders`: Cancels all active orders visible in the `/orders` menu.
+    The same as clicking on each order in the `/orders` menu.
+*   `/cancelall`: Cancels all reservations and active orders. The same as doing `/cancelallreservations` and `/cancelallorders` at once.
 
 When bags become available, it will reserve as many bags as you have in your queue in one order.
 If there are fewer available bags than you have in your queue it will reserve all available bags.
